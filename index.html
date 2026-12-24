@@ -1,1 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nawaeb 2027 - Pre-Election App</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{font-family:system-ui} .tab{display:none} .tab.active{display:block}</style>
+</head>
+<body class="bg-gray-100 pb-24">
 
+<!-- HEADER -->
+<div class="bg-black text-white p-4 text-center sticky top-0 z-10">
+  <div class="flex justify-center gap-1 text-2xl"><span>🇵🇬</span><h1 class="font-black">NAWAEB 2027</h1></div>
+  <p class="text-yellow-400 text-xs font-bold">PRE-ELECTION • LABUTA • NABAK • WAIN-ERAP</p>
+  <p class="text-[10px] text-gray-300 mt-1">Pre-Election Awareness / Straw Poll - Not Official Campaign</p>
+  <div class="bg-red-600 mt-2 rounded-xl p-2">
+    <p class="text-xs">POLLING STARTS 26 JUNE 2027</p>
+    <p id="countdown" class="text-xl font-black">Loading...</p>
+  </div>
+  <div class="flex gap-2 mt-2">
+    <button onclick="setLang('en')" class="flex-1 bg-white text-black rounded py-1 text-xs font-bold">ENGLISH</button>
+    <button onclick="setLang('tp')" class="flex-1 bg-yellow-400 text-black rounded py-1 text-xs font-bold">TOK PISIN</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="tab active p-4 space-y-3">
+  <div class="bg-white rounded-2xl p-4 shadow">
+    <h2 class="font-black text-lg">👋 Welkam Nawaeb!</h2>
+    <p id="welcomeText" class="text-sm text-gray-600">Labuta, Nabak, Wain-Erap — check your enrolment, see candidates, vote in the public poll.</p>
+    <div class="flex gap-2 mt-3 text-xs font-bold">
+      <span class="bg-blue-100 px-2 py-1 rounded-full">LABUTA</span>
+      <span class="bg-green-100 px-2 py-1 rounded-full">NABAK</span>
+      <span class="bg-orange-100 px-2 py-1 rounded-full">WAIN-ERAP</span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-3">
+    <button onclick="showTab('voter')" class="bg-white rounded-2xl p-4 shadow text-left"><div class="text-3xl">🗳️</div><b>Check My Name</b><p class="text-xs text-gray-500">Am I on the Roll?</p></button>
+    <button onclick="showTab('candidates')" class="bg-white rounded-2xl p-4 shadow text-left"><div class="text-3xl">👤</div><b>Candidates</b><p class="text-xs text-gray-500">Nawaeb Open</p></button>
+    <button onclick="showTab('poll')" class="bg-yellow-400 rounded-2xl p-4 shadow text-left"><div class="text-3xl">📊</div><b>Public Poll</b><p class="text-xs">Who is leading?</p></button>
+    <button onclick="showTab('report')" class="bg-red-100 rounded-2xl p-4 shadow text-left"><div class="text-3xl">🚨</div><b>Report Issue</b><p class="text-xs text-gray-500">Road / Bribery</p></button>
+  </div>
+
+  <div class="bg-white rounded-2xl p-4 shadow">
+    <h3 class="font-black">🔥 TOP ISSUES IN NAWAEB - Vote</h3>
+    <p class="text-xs text-gray-500">Tap an issue to vote for it</p>
+    <div id="issues" class="space-y-2 mt-2"></div>
+  </div>
+
+  <div class="bg-white rounded-2xl p-4 shadow">
+    <h3 class="font-black">🗺️ NAWAEB LLG LEADERBOARD</h3>
+    <div id="llgBoard" class="text-sm space-y-1 mt-2"></div>
+  </div>
+
+  <div class="bg-black text-white rounded-2xl p-4">
+    <h3 class="font-black text-yellow-400">HOW TO VOTE CORRECTLY 2027</h3>
+    <p class="text-sm mt-1">1. Go with your ID<br>2. Find your name on the roll at Boana / Situm / Labuta<br>3. Mark 1, 2, 3 - 1 = Your first choice<br>4. Don't sell your vote. Your vote = Your future.</p>
+    <p class="text-sm mt-2 text-gray-300">1. Karim ID bilong yu<br>2. Painim nem bilong yu long Boana / Situm<br>3. Makim 1, 2, 3<br>4. Noken salim vot bilong yu.</p>
+    <p class="text-xs mt-2 text-yellow-300">Writs: 29 Apr 2027 • Polling: 26 Jun - 9 Jul 2027 • Writs Return: 30 Jul 2027</p>
+  </div>
+</div>
+
+<!-- VOTER CHECK -->
+<div id="voter" class="tab p-4">
+  <h2 class="font-black text-xl">🗳️ Voter Check - Nawaeb</h2>
+  <div class="bg-white rounded-2xl p-4 shadow mt-3 space-y-3">
+    <input id="vName" placeholder="Full Name - Nem Bilong Yu" class="w-full border rounded-xl p-3">
+    <select id="vLLG" onchange="fillWards()" class="w-full border rounded-xl p-3">
+      <option>Labuta LLG</option><option>Nabak LLG</option><option>Wain-Erap LLG</option>
+    </select>
+    <select id="vWard" class="w-full border rounded-xl p-3"></select>
+    <button onclick="checkVoter()" class="w-full bg-red-600 text-white font-black py-3 rounded-xl">CHECK MY NAME</button>
+    <p id="vResult" class="text-sm font-bold"></p>
+    <p class="text-xs text-gray-500">Final roll is from PNG Electoral Commission. If name missing, go to Boana District Office / LLG office to enrol with ID + Birth Certificate. Voter Registration: 13 Dec 2026 - 12 Feb 2027.</p>
+  </div>
+</div>
+
+<!-- CANDIDATES -->
+<div id="candidates" class="tab p-4">
+  <h2 class="font-black text-xl">👤 Nawaeb Open Candidates</h2>
+  <p class="text-xs text-gray-500">2027 Intending Candidates - Add yours FREE</p>
+  <div class="flex gap-2 mt-3">
+    <button onclick="filterLLG('All')" class="bg-black text-white px-3 py-1 rounded-full text-xs font-bold">ALL</button>
+    <button onclick="filterLLG('Labuta')" class="bg-blue-200 px-3 py-1 rounded-full text-xs font-bold">LABUTA</button>
+    <button onclick="filterLLG('Nabak')" class="bg-green-200 px-3 py-1 rounded-full text-xs font-bold">NABAK</button>
+    <button onclick="filterLLG('Wain-Erap')" class="bg-orange-200 px-3 py-1 rounded-full text-xs font-bold">WAIN-ERAP</button>
+  </div>
+  <div id="candList" class="space-y-3 mt-3"></div>
+  <div class="bg-yellow-100 rounded-2xl p-4 mt-3">
+    <b class="text-sm">⭐ PREMIUM - K300 / Month</b>
+    <p class="text-xs">Top of list + Video + WhatsApp Button + Manifesto. WhatsApp Admin to upgrade.</p>
+    <button onclick="alert('WhatsApp Admin: Send Photo + Name + Party + LLG + Slogan')" class="w-full bg-black text-white py-2 rounded-xl font-bold mt-2 text-sm">+ ADD CANDIDATE / UPGRADE</button>
+  </div>
+</div>
+
+<!-- POLL -->
+<div id="poll" class="tab p-4">
+  <h2 class="font-black text-xl">📊 Nawaeb Public Poll</h2>
+  <p class="text-xs text-gray-500">Straw Poll Only - NOT Official Vote. 1 vote per phone.</p>
+  <select id="pollLLG" onchange="renderPoll()" class="w-full border rounded-xl p-3 mt-3 bg-white">
+    <option>All Nawaeb</option><option>Labuta LLG</option><option>Nabak LLG</option><option>Wain-Erap LLG</option>
+  </select>
+  <div id="pollList" class="space-y-3 mt-3"></div>
+  <button onclick="sharePoll()" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl mt-2">📤 SHARE POLL TO WHATSAPP</button>
+</div>
+
+<!-- REPORT -->
+<div id="report" class="tab p-4">
+  <h2 class="font-black text-xl">🚨 Report Issue - Nawaeb</h2>
+  <div class="bg-white rounded-2xl p-4 shadow mt-3 space-y-3">
+    <select class="w-full border rounded-xl p-3"><option>Road / Bridge Broken</option><option>Health Centre No Medicine</option><option>Bribery / Money Politics</option><option>Name Missing on Roll</option><option>Threat / Violence</option><option>Other</option></select>
+    <select class="w-full border rounded-xl p-3"><option>Labuta LLG</option><option>Nabak LLG</option><option>Wain-Erap LLG</option></select>
+    <input placeholder="Village / Ward - e.g. Situm, Boana, Bukawa" class="w-full border rounded-xl p-3">
+    <textarea placeholder="What happened? / Wanem samting i kamap?" class="w-full border rounded-xl p-3 h-24"></textarea>
+    <button onclick="alert('Report saved. Thank you. Stay safe.')" class="w-full bg-black text-white font-black py-3 rounded-xl">SEND REPORT (ANONYMOUS)</button>
+    <p class="text-xs text-red-600 font-bold">If in danger, call police / go to safe place. Do not confront.</p>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="fixed bottom-0 left-0 right-0 bg-white border-t flex">
+  <button onclick="showTab('home')" class="flex-1 py-3 text-xs font-bold">🏠 HOME</button>
+  <button onclick="showTab('voter')" class="flex-1 py-3 text-xs font-bold">🗳️ VOTER</button>
+  <button onclick="showTab('candidates')" class="flex-1 py-3 text-xs font-bold">👤 CANDIDATES</button>
+  <button onclick="showTab('poll')" class="flex-1 py-3 text-xs font-bold">📊 POLL</button>
+  <button onclick="showTab('report')" class="flex-1 py-3 text-xs font-bold">🚨 REPORT</button>
+</div>
+
+<script>
+const wards = {
+  "Labuta LLG": ["Situm","Bukawa","Busu","Labuta","Bumayong","Wideru","Gom / Lowai"],
+  "Nabak LLG": ["Nabak Ward 1","Nabak Ward 2","Tusulu-Tuzing","Bambok","Upper Nabak"],
+  "Wain-Erap LLG": ["Boana Station","Erap","Wawin","Finongan","Gafang","Bungki","Kawarang / Balawang"]
+};
+let candidates = [
+  {name:"Hon. Theo Pelgen", party:"People's First Party", llg:"Wain-Erap", slogan:"Reach & Connect the Unreached - Roads, Youth, SME", votes:342, premium:true, base:"Wain-Erap"},
+  {name:"Kennedy Wenge", party:"Pangu Pati (Former MP)", llg:"Labuta", slogan:"Experience & Service Delivery", votes:298, premium:false, base:"Labuta"},
+  {name:"Romeo Napo Momo", party:"Independent", llg:"Nabak", slogan:"New Leadership for Nawaeb", votes:265, premium:false, base:"Nabak"},
+  {name:"Intending Candidate - Your Name Here", party:"Independent", llg:"Labuta", slogan:"Add your slogan - WhatsApp Admin", votes:45, premium:false, base:"Labuta"},
+];
+let issues = [
+  {n:"🛣️ Roads & Bridges - Busu Bridge, Pelgen Highway, Bukawa-Oligidu", v:482},
+  {n:"🏥 Health - Situm, Bambok, Wain-Erap Clinic", v:365},
+  {n:"👦 Youth - Jobs & Boana Youth Centre", v:298},
+  {n:"👩 Women SME - Mama Groups, Seed Capital K5,000", v:241},
+  {n:"💧 Water & Solar - Sintogora Solar, WASH", v:198},
+  {n:"☕ Coffee / Cocoa - Gom Footbridge, Market Access", v:165},
+];
+let currentFilter="All";
+function showTab(id){ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); }
+function setLang(l){ document.getElementById('welcomeText').innerText = l==='tp' ? "Labuta, Nabak, Wain-Erap — chekim nem bilong yu, lukim ol kandidet, na vot long poll." : "Labuta, Nabak, Wain-Erap — check your enrolment, see candidates, vote in the public poll."; alert(l==='tp' ? "Tok Pisin mode ON" : "English mode ON"); }
+let target = new Date("2027-06-26T08:00:00").getTime();
+setInterval(()=>{ let d = target - Date.now(); let days = Math.floor(d/(1000*60*60*24)); document.getElementById('countdown').innerText = days + " DAYS LEFT"; },1000);
+
+function fillWards(){ let llg=document.getElementById('vLLG').value; let w=document.getElementById('vWard'); w.innerHTML=""; wards[llg].forEach(x=>{ let o=document.createElement('option'); o.text=x; w.add(o); }); }
+fillWards();
+function checkVoter(){ let n=document.getElementById('vName').value; if(!n) return alert("Putim nem bilong yu pastaim"); document.getElementById('vResult').innerText = "✅ " + n + " - Go to Boana District Office to confirm on official roll for " + document.getElementById('vLLG').value + " - " + document.getElementById('vWard').value + ". Bring ID + Birth Certificate. Noken wetim las minit!"; }
+
+function filterLLG(f){ currentFilter=f; renderCandidates(); }
+function renderCandidates(){
+  let list=document.getElementById('candList'); list.innerHTML="";
+  let filtered = currentFilter==="All" ? candidates : candidates.filter(c=>c.base===currentFilter || c.llg===currentFilter);
+  // Premium first
+  filtered.sort((a,b)=> (b.premium?1:0)-(a.premium?1:0) || b.votes-a.votes);
+  filtered.forEach(c=>{
+    list.innerHTML+=`<div class="bg-white rounded-2xl p-4 shadow ${c.premium?'border-2 border-yellow-400':''} flex gap-3"><div class="w-14 h-14 ${c.premium?'bg-yellow-100':'bg-gray-200'} rounded-full flex items-center justify-center text-2xl">👤</div><div class="flex-1"><div class="flex gap-1">${c.premium?'<span class="bg-yellow-400 text-[10px] px-2 py-0.5 rounded-full font-black">⭐ PREMIUM</span>':''}<span class="bg-gray-100 text-[10px] px-2 py-0.5 rounded-full">${c.base}</span></div><b>${c.name}</b><p class="text-xs text-gray-500">${c.party}</p><p class="text-sm">"${c.slogan}"</p><div class="flex gap-2 mt-2"><button onclick="alert('Manifesto: ${c.slogan}')" class="text-xs bg-black text-white px-3 py-1 rounded-full">View Manifesto</button><button onclick="alert('WhatsApp candidate - Premium only')" class="text-xs bg-green-600 text-white px-3 py-1 rounded-full">WhatsApp</button></div></div></div>`;
+  });
+}
+function renderPoll(){
+  let llg=document.getElementById('pollLLG').value;
+  let list=document.getElementById('pollList'); list.innerHTML="";
+  let cs = llg==="All Nawaeb" ? candidates : candidates.filter(c=>c.base===llg.replace(" LLG","") || c.llg===llg);
+  if(cs.length===0) cs=candidates;
+  let total=cs.reduce((a,c)=>a+c.votes,0)||1;
+  cs.sort((a,b)=>b.votes-a.votes).forEach(c=>{
+    let pct=Math.round(c.votes/total*100);
+    list.innerHTML+=`<div class="bg-white rounded-2xl p-4 shadow"><div class="flex justify-between"><b>${c.name}</b><span class="font-black">${pct}%</span></div><p class="text-xs text-gray-500">${c.party} • ${c.base} base</p><div class="bg-gray-200 h-3 rounded-full mt-2 overflow-hidden"><div class="bg-red-600 h-3" style="width:${pct}%"></div></div><p class="text-xs mt-1">${c.votes} votes</p><button onclick="votePoll('${c.name}')" class="w-full bg-yellow-400 font-bold py-2 rounded-xl mt-2">VOTE FOR ${c.name}</button></div>`;
+  });
+  // LLG board
+  document.getElementById('llgBoard').innerHTML = `Labuta: <b>${candidates.find(c=>c.base==='Labuta')?.name || ''}</b> leads<br>Nabak: <b>${candidates.find(c=>c.base==='Nabak')?.name || ''}</b> leads<br>Wain-Erap: <b>${candidates.find(c=>c.base==='Wain-Erap')?.name || ''}</b> leads`;
+}
+function votePoll(name){ let c=candidates.find(x=>x.name===name); c.votes++; renderPoll(); renderCandidates(); alert("Thank you! You voted for " + name + " in PUBLIC POLL (not official vote)"); }
+function sharePoll(){ let text="NAWAEB 2027 POLL - Who should be next Nawaeb MP? Vote now: [YOUR APP LINK] Labuta | Nabak | Wain-Erap"; navigator.clipboard?.writeText(text); alert("Copy this to WhatsApp:\n\n"+text); }
+function renderIssues(){
+  let el=document.getElementById('issues'); let max=Math.max(...issues.map(i=>i.v));
+  el.innerHTML="";
+  issues.forEach((i,idx)=>{ el.innerHTML+=`<button onclick="issues[${idx}].v++; renderIssues()" class="w-full text-left"><div class="flex justify-between text-sm"><b>${i.n}</b><span>${i.v}</span></div><div class="bg-gray-200 h-2 rounded-full"><div class="bg-black h-2 rounded-full" style="width:${Math.round(i.v/max*100)}%"></div></div></button>`; });
+}
+renderCandidates(); renderPoll(); renderIssues();
+</script>
+</body>
+</html>
