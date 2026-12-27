@@ -1,17 +1,13 @@
 {
-  "name": "27 Nawaeb",
+  "name": "27Nawaeb District Connect",
   "short_name": "27Nawaeb",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#ce1126",
+  "background_color": "#ffffff",
+  "theme_color": "#0a5c2e",
   "icons": [
-    {
-      "src": "IMG-20261226-WA2645.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
